@@ -131,6 +131,13 @@ def consolidate(output_dir: Path) -> None:
 
 
 def main() -> None:
+    # Windows consoles/redirects may default to a legacy codepage (e.g. cp1252)
+    # that cannot encode characters found in some file names (e.g. U+200D).
+    # Force UTF-8 so printing file names never crashes the run.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     parser = argparse.ArgumentParser(
         description="Transcribe videos/audios using faster-whisper "
                     "(one .txt and one .srt per file).",
